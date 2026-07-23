@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PM Job-Ready Roadmap — Month 1 (Table View)</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap');
+
+  :root{
+    --ink:#1A2332;
+    --ink-2:#243247;
+    --paper:#F6F3EC;
+    --card:#FFFFFF;
+    --teal:#2B6F77;
+    --teal-dark:#1F5359;
+    --amber:#E2A63B;
+    --sage:#7C9885;
+    --text:#2B2B28;
+    --text-soft:#5B5A54;
+    --line:#E3DDCE;
+    --radius:12px;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; background:var(--paper); color:var(--text);
+    font-family:'IBM Plex Sans', sans-serif; line-height:1.5; padding-bottom:70px;
+  }
+  .mono{font-family:'IBM Plex Mono', monospace;}
+  a{color:var(--teal-dark); font-weight:600;}
+
+  header.board-bar{
+    background:var(--ink); color:#F6F3EC; padding:34px 24px 26px; position:relative; overflow:hidden;
+  }
+  header.board-bar::before{
+    content:""; position:absolute; inset:0;
+    background-image:
+      linear-gradient(90deg, rgba(255,255,255,0.035) 1px, transparent 1px),
+      linear-gradient(rgba(255,255,255,0.035) 1px, transparent 1px);
+    background-size:26px 26px; pointer-events:none;
+  }
+  .board-inner{max-width:1100px; margin:0 auto; position:relative;}
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace; font-size:12.5px; letter-spacing:.14em; text-transform:uppercase;
+    color:var(--amber); margin:0 0 10px; display:flex; align-items:center; gap:10px;
+  }
+  .eyebrow .chip{
+    background:rgba(226,166,59,0.15); border:1px solid rgba(226,166,59,0.5);
+    padding:3px 9px; border-radius:100px; font-size:11px;
+  }
+  h1.board-title{
+    font-family:'Space Grotesk', sans-serif; font-weight:700; font-size:clamp(26px, 4.5vw, 40px);
+    margin:0 0 8px; letter-spacing:-0.01em;
+  }
+  .board-sub{color:#C9CEDA; font-size:15px; max-width:640px; margin:0 0 22px;}
+
+  .board-meta{display:flex; flex-wrap:wrap; gap:12px; margin-bottom:20px;}
+  .meta-pill{background:var(--ink-2); border:1px solid rgba(255,255,255,0.08); border-radius:10px; padding:9px 13px; min-width:120px;}
+  .meta-pill .k{font-family:'IBM Plex Mono', monospace; font-size:10px; text-transform:uppercase; letter-spacing:.08em; color:#9AA3B8; display:block; margin-bottom:2px;}
+  .meta-pill .v{font-weight:600; font-size:14px; color:#F6F3EC;}
+
+  .burndown{background:var(--ink-2); border-radius:12px; padding:14px 16px 12px; border:1px solid rgba(255,255,255,0.08);}
+  .burndown-top{display:flex; justify-content:space-between; align-items:baseline; margin-bottom:9px;}
+  .burndown-top .label{font-family:'IBM Plex Mono', monospace; font-size:11px; text-transform:uppercase; letter-spacing:.08em; color:#9AA3B8;}
+  #overall-count{font-family:'Space Grotesk', sans-serif; font-weight:600; color:var(--amber); font-size:14px;}
+  .track{display:flex; gap:5px; height:13px;}
+  .track .seg{flex:1; background:rgba(255,255,255,0.09); border-radius:4px; overflow:hidden; position:relative;}
+  .track .seg .fill{position:absolute; left:0; top:0; bottom:0; width:0%; background:linear-gradient(90deg, var(--sage), var(--teal)); transition:width .35s ease;}
+  .track-labels{display:flex; gap:5px; margin-top:5px;}
+  .track-labels span{flex:1; text-align:center; font-family:'IBM Plex Mono', monospace; font-size:9.5px; color:#8891A6; letter-spacing:.05em;}
+
+  nav.week-nav{max-width:1100px; margin:20px auto 0; padding:0 24px; display:flex; gap:10px; flex-wrap:wrap;}
+  nav.week-nav a{
+    text-decoration:none; font-family:'IBM Plex Mono', monospace; font-size:12px; color:var(--ink);
+    background:var(--card); border:1px solid var(--line); padding:7px 12px; border-radius:8px; font-weight:600;
+  }
+  nav.week-nav a:hover{border-color:var(--teal);}
+
+  main{max-width:1100px; margin:0 auto; padding:30px 24px 10px;}
+
+  section.week{margin-bottom:46px;}
+  .week-head{
+    display:flex; align-items:flex-end; justify-content:space-between; gap:16px;
+    border-bottom:2px solid var(--ink); padding-bottom:12px; margin-bottom:16px; flex-wrap:wrap;
+  }
+  .week-head .tag{
+    display:inline-block; font-family:'IBM Plex Mono', monospace; font-size:11px; letter-spacing:.1em;
+    text-transform:uppercase; background:var(--ink); color:var(--amber); padding:4px 10px; border-radius:6px; margin-bottom:7px;
+  }
+  .week-head h2{font-family:'Space Grotesk', sans-serif; font-size:22px; margin:0; letter-spacing:-0.01em;}
+  .week-head .week-focus{color:var(--text-soft); font-size:13.5px; margin-top:3px;}
+  .week-progress-mini{font-family:'IBM Plex Mono', monospace; font-size:12px; color:var(--teal-dark); font-weight:600; white-space:nowrap;}
+
+  /* ---------- TABLE ---------- */
+  .table-wrap{
+    overflow-x:auto;
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    background:var(--card);
+  }
+  table.plan{
+    width:100%;
+    border-collapse:collapse;
+    min-width:820px;
+  }
+  table.plan thead th{
+    background:var(--ink);
+    color:#F6F3EC;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:.06em;
+    text-align:left;
+    padding:12px 14px;
+    font-weight:600;
+    position:sticky;
+    top:0;
+  }
+  table.plan thead th:first-child{border-top-left-radius:var(--radius);}
+  table.plan thead th:last-child{border-top-right-radius:var(--radius);}
+
+  table.plan td{
+    padding:14px;
+    border-bottom:1px solid var(--line);
+    vertical-align:top;
+    font-size:13.5px;
+  }
+  table.plan tbody tr:last-child td{border-bottom:none;}
+  table.plan tbody tr:hover{background:#FBF9F3;}
+
+  td.col-day{
+    width:90px;
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:700;
+    color:var(--ink);
+  }
+  td.col-day .stub{
+    display:block;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10px;
+    color:var(--sage);
+    font-weight:600;
+    margin-top:3px;
+  }
+  td.col-output{width:190px;}
+  td.col-done{width:80px; text-align:center;}
+
+  .output-tag{
+    display:inline-block; background:#FBF0DC; border:1px solid #EAD3A0; color:#8A5F17;
+    font-size:12px; font-weight:600; padding:4px 8px; border-radius:7px; line-height:1.35;
+  }
+
+  input[type="checkbox"]{
+    appearance:none; width:19px; height:19px; border:2px solid var(--ink);
+    border-radius:5px; cursor:pointer; position:relative;
+  }
+  input[type="checkbox"]:checked{background:var(--teal); border-color:var(--teal);}
+  input[type="checkbox"]:checked::after{
+    content:""; position:absolute; left:4px; top:-1px; width:5px; height:10px;
+    border:solid white; border-width:0 2px 2px 0; transform:rotate(40deg);
+  }
+
+  /* ---------- RETRO / BRANDING PANEL ---------- */
+  .retro{
+    margin-top:18px; background:var(--ink); color:#F6F3EC; border-radius:var(--radius);
+    padding:18px 20px; display:flex; gap:14px; align-items:flex-start;
+  }
+  .retro .ribbon{
+    flex-shrink:0; background:var(--amber); color:var(--ink); font-family:'IBM Plex Mono', monospace;
+    font-size:10.5px; font-weight:700; letter-spacing:.06em; text-transform:uppercase;
+    padding:6px 10px; border-radius:6px; margin-top:2px;
+  }
+  .retro p{margin:0; font-size:13.5px; color:#DCE0E9;}
+  .retro strong{color:#fff;}
+
+  /* ---------- MILESTONE CALLOUT ---------- */
+  .milestone{
+    background:linear-gradient(135deg, #2B6F77, #1F5359); color:#fff; border-radius:var(--radius);
+    padding:20px 22px; margin-top:18px; display:flex; gap:16px; align-items:center; flex-wrap:wrap;
+  }
+  .milestone .dot{
+    width:42px; height:42px; border-radius:50%; background:var(--amber); color:var(--ink);
+    font-family:'Space Grotesk', sans-serif; font-weight:700; font-size:17px;
+    display:flex; align-items:center; justify-content:center; flex-shrink:0;
+  }
+  .milestone .txt strong{display:block; font-size:15px; margin-bottom:2px;}
+  .milestone .txt span{font-size:13px; color:#D8ECEC;}
+
+  .finish{
+    margin-top:8px; border:2px dashed var(--teal); border-radius:var(--radius);
+    padding:24px 22px; text-align:center; background:#FFFFFF;
+  }
+  .finish h3{font-family:'Space Grotesk', sans-serif; font-size:21px; margin:0 0 8px;}
+  .finish p{color:var(--text-soft); font-size:13.5px; max-width:520px; margin:0 auto 15px;}
+  .finish-pieces{display:flex; gap:12px; justify-content:center; flex-wrap:wrap;}
+  .piece{
+    background:var(--paper); border:1px solid var(--line); border-radius:10px; padding:11px 15px;
+    font-family:'IBM Plex Mono', monospace; font-size:12px; font-weight:600; color:var(--ink);
+  }
+
+  footer{max-width:1100px; margin:36px auto 0; padding:0 24px; color:var(--text-soft); font-size:12px; text-align:center;}
+
+  @media (max-width:640px){
+    .week-head{flex-direction:column; align-items:flex-start;}
+    .milestone{flex-direction:column; align-items:flex-start;}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .track .seg .fill{transition:none;}
+  }
+</style>
+</head>
+<body>
+
+<header class="board-bar">
+  <div class="board-inner">
+    <p class="eyebrow"><span class="chip">TABLE VIEW</span> Project: Job-Ready PM in 4 Months</p>
+    <h1 class="board-title">Month 1 — PM Foundations + Portfolio Kickoff</h1>
+    <p class="board-sub">Same plan as the sprint board, laid out row-by-row for quick scanning. Four weeks, 20 rows, ~1–2 hrs/day, all free resources.</p>
+
+    <div class="board-meta">
+      <div class="meta-pill"><span class="k">Duration</span><span class="v">4 weeks · 20 days</span></div>
+      <div class="meta-pill"><span class="k">Daily load</span><span class="v">1–2 hours</span></div>
+      <div class="meta-pill"><span class="k">Cost</span><span class="v">$0 — all free</span></div>
+      <div class="meta-pill"><span class="k">Sprint goal</span><span class="v">2 portfolio pieces</span></div>
+    </div>
+
+    <div class="burndown">
+      <div class="burndown-top">
+        <span class="label">Month 1 completion</span>
+        <span id="overall-count" class="mono">0 / 20 outputs delivered</span>
+      </div>
+      <div class="track">
+        <div class="seg"><div class="fill" id="fill-w1"></div></div>
+        <div class="seg"><div class="fill" id="fill-w2"></div></div>
+        <div class="seg"><div class="fill" id="fill-w3"></div></div>
+        <div class="seg"><div class="fill" id="fill-w4"></div></div>
+      </div>
+      <div class="track-labels">
+        <span>WEEK 1</span><span>WEEK 2</span><span>WEEK 3</span><span>WEEK 4</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<nav class="week-nav">
+  <a href="#week1">↓ Week 1 · Foundations</a>
+  <a href="#week2">↓ Week 2 · Stakeholders &amp; Risk</a>
+  <a href="#week3">↓ Week 3 · Tools &amp; Scheduling</a>
+  <a href="#week4">↓ Week 4 · SOW &amp; Launch</a>
+</nav>
+
+<main>
+
+  <!-- ================= WEEK 1 ================= -->
+  <section class="week" id="week1">
+    <div class="week-head">
+      <div>
+        <span class="tag">Week 1</span>
+        <h2>PM Frameworks — Waterfall vs. Agile</h2>
+        <p class="week-focus">Learn how PMs think, then reframe your own experience as project work.</p>
+      </div>
+      <div class="week-progress-mini"><span data-week-count="1">0</span>/5 days logged</div>
+    </div>
+
+    <div class="table-wrap">
+      <table class="plan" data-week="1">
+        <thead>
+          <tr>
+            <th>Day</th>
+            <th>Learning resource</th>
+            <th>Task to do</th>
+            <th>Output to present</th>
+            <th>Done</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="col-day">Mon<span class="stub">W1-01</span></td>
+            <td><a href="https://www.pmi.org/about/what-is-project-management" target="_blank" rel="noopener">PMI — "What Is Project Management?"</a> + free <a href="https://www.pmi.org/kickoff" target="_blank" rel="noopener">PMI Kickoff course</a> (45 min, badge)</td>
+            <td>Write a 1-paragraph "PM philosophy" statement, then list 3 past experiences reframed as project management work.</td>
+            <td class="col-output"><span class="output-tag">Experience Reframe doc (½ page)</span></td>
+            <td class="col-done"><input type="checkbox" id="w1-mon"></td>
+          </tr>
+          <tr>
+            <td class="col-day">Tue<span class="stub">W1-02</span></td>
+            <td><a href="https://www.atlassian.com/agile" target="_blank" rel="noopener">Atlassian — "What is Agile?"</a> (free, covers Waterfall vs. Agile)</td>
+            <td>Pick a sample project ("Launch a small business website"). Outline it in Waterfall phases: Initiate → Plan → Execute → Monitor → Close.</td>
+            <td class="col-output"><span class="output-tag">Waterfall outline (1-pager)</span></td>
+            <td class="col-done"><input type="checkbox" id="w1-tue"></td>
+          </tr>
+          <tr>
+            <td class="col-day">Wed<span class="stub">W1-03</span></td>
+            <td><a href="https://www.atlassian.com/agile/scrum" target="_blank" rel="noopener">Atlassian — "What is Scrum?"</a> (sprints, backlog, roles — free)</td>
+            <td>Rewrite Monday's sample project as an Agile/Scrum plan: product backlog + 2 sample sprints.</td>
+            <td class="col-output"><span class="output-tag">Agile sprint plan v1</span></td>
+            <td class="col-done"><input type="checkbox" id="w1-wed"></td>
+          </tr>
+          <tr>
+            <td class="col-day">Thu<span class="stub">W1-04</span></td>
+            <td><a href="https://www.mindtools.com/at2o1co/what-is-stakeholder-management/" target="_blank" rel="noopener">MindTools — "What Is Stakeholder Management?"</a> (free)</td>
+            <td>Brainstorm every stakeholder for your sample project and note their interest/influence level.</td>
+            <td class="col-output"><span class="output-tag">Stakeholder list (draft)</span></td>
+            <td class="col-done"><input type="checkbox" id="w1-thu"></td>
+          </tr>
+          <tr>
+            <td class="col-day">Fri<span class="stub">W1-05</span></td>
+            <td><a href="https://www.atlassian.com/agile/tutorials" target="_blank" rel="noopener">Atlassian Agile Tutorials</a> — skim how frameworks connect to tools like Jira</td>
+            <td>Set up a free portfolio home (Google Sites, Notion, or Drive folder). Create folders: Charters, Schedules, Risk, SOWs, Screenshots.</td>
+            <td class="col-output"><span class="output-tag">Portfolio skeleton (screenshot)</span></td>
+            <td class="col-done"><input type="checkbox" id="w1-fri"></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="retro">
+      <span class="ribbon">Brand it</span>
+      <p><strong>Week 1 positioning tip:</strong> Update your LinkedIn headline to <em>"Aspiring Project Manager | Learning Agile &amp; Waterfall | Building a Live Portfolio."</em> Post a short "day 1 of my PM journey" update — recruiters notice consistency more than credentials.</p>
+    </div>
+  </section>
+
+  <!-- ================= WEEK 2 ================= -->
+  <section class="week" id="week2">
+    <div class="week-head">
+      <div>
+        <span class="tag">Week 2</span>
+        <h2>Stakeholders &amp; Risk → Portfolio Piece #1</h2>
+        <p class="week-focus">Build the documents every PM interview asks about: RACI, communication plan, risk register, project charter.</p>
+      </div>
+      <div class="week-progress-mini"><span data-week-count="2">0</span>/5 days logged</div>
+    </div>
+
+    <div class="table-wrap">
+      <table class="plan" data-week="2">
+        <thead>
+          <tr>
+            <th>Day</th>
+            <th>Learning resource</th>
+            <th>Task to do</th>
+            <th>Output to present</th>
+            <th>Done</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="col-day">Mon<span class="stub">W2-01</span></td>
+            <td><a href="https://www.mindtools.com/aol0rms/stakeholder-analysis/" target="_blank" rel="noopener">MindTools — Stakeholder Analysis</a> (free, interactive power/interest grid)</td>
+            <td>Using your Week 1 stakeholder list, build a full RACI matrix for your sample project's key tasks.</td>
+            <td class="col-output"><span class="output-tag">RACI matrix</span> — <a href="https://www.smartsheet.com/content/raci-templates" target="_blank" rel="noopener">free templates</a></td>
+            <td class="col-done"><input type="checkbox" id="w2-mon"></td>
+          </tr>
+          <tr>
+            <td class="col-day">Tue<span class="stub">W2-02</span></td>
+            <td>Re-read the "5 steps" section of <a href="https://www.mindtools.com/at2o1co/what-is-stakeholder-management/" target="_blank" rel="noopener">MindTools' Stakeholder Management guide</a> — focus on the communication worksheet</td>
+            <td>Draft a simple communication plan: who gets updated, how often, by what channel, who owns it.</td>
+            <td class="col-output"><span class="output-tag">Communication plan (1-pager)</span></td>
+            <td class="col-done"><input type="checkbox" id="w2-tue"></td>
+          </tr>
+          <tr>
+            <td class="col-day">Wed<span class="stub">W2-03</span></td>
+            <td><a href="https://www.smartsheet.com/content/project-risk-register" target="_blank" rel="noopener">Smartsheet — "What Is a Risk Register?"</a> (free guide + templates)</td>
+            <td>List 6–8 realistic risks for your sample project: likelihood, impact, and a one-line mitigation each.</td>
+            <td class="col-output"><span class="output-tag">Risk register</span></td>
+            <td class="col-done"><input type="checkbox" id="w2-wed"></td>
+          </tr>
+          <tr>
+            <td class="col-day">Thu<span class="stub">W2-04</span></td>
+            <td><a href="https://www.pmi.org/learning/library/project-management-getting-back-basics-9313" target="_blank" rel="noopener">PMI — Project Charter fundamentals</a> (free library article)</td>
+            <td>Draft a 1-page project charter: purpose, objectives, scope, milestones, sponsor, budget range.</td>
+            <td class="col-output"><span class="output-tag">Project Charter — draft (Piece #1)</span></td>
+            <td class="col-done"><input type="checkbox" id="w2-thu"></td>
+          </tr>
+          <tr>
+            <td class="col-day">Fri<span class="stub">W2-05</span></td>
+            <td>No new material — polish day. Read your charter aloud once for gaps.</td>
+            <td>Finalize formatting, fold in RACI and risk highlights, export as a clean PDF.</td>
+            <td class="col-output"><span class="output-tag">Project Charter — COMPLETE ✅</span></td>
+            <td class="col-done"><input type="checkbox" id="w2-fri"></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="milestone">
+      <div class="dot">1</div>
+      <div class="txt"><strong>Portfolio Piece #1 unlocked</strong><span>A polished Project Charter, backed by a RACI matrix and risk register.</span></div>
+    </div>
+
+    <div class="retro">
+      <span class="ribbon">Brand it</span>
+      <p><strong>Week 2 positioning tip:</strong> Turn your charter into a short LinkedIn carousel or PDF post: "I wrote my first project charter this week — here's what I learned about scope creep." Tag #ProjectManagement #Agile #StakeholderManagement.</p>
+    </div>
+  </section>
+
+  <!-- ================= WEEK 3 ================= -->
+  <section class="week" id="week3">
+    <div class="week-head">
+      <div>
+        <span class="tag">Week 3</span>
+        <h2>Tools &amp; Scheduling → Portfolio Piece #2 (kickoff)</h2>
+        <p class="week-focus">Get hands-on in Trello and Asana/Jira, then start building your project schedule.</p>
+      </div>
+      <div class="week-progress-mini"><span data-week-count="3">0</span>/5 days logged</div>
+    </div>
+
+    <div class="table-wrap">
+      <table class="plan" data-week="3">
+        <thead>
+          <tr>
+            <th>Day</th>
+            <th>Learning resource</th>
+            <th>Task to do</th>
+            <th>Output to present</th>
+            <th>Done</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="col-day">Mon<span class="stub">W3-01</span></td>
+            <td><a href="https://trello.com/guide/trello-101" target="_blank" rel="noopener">Trello 101 (official free guide)</a></td>
+            <td>Create a free Trello account. Build a board with lists: Backlog / In Progress / Review / Done. Add 10+ real cards.</td>
+            <td class="col-output"><span class="output-tag">Screenshot: live Trello board</span></td>
+            <td class="col-done"><input type="checkbox" id="w3-mon"></td>
+          </tr>
+          <tr>
+            <td class="col-day">Tue<span class="stub">W3-02</span></td>
+            <td><a href="https://asana.com/resources/collections/getting-started-with-asana" target="_blank" rel="noopener">Asana — Getting Started collection (free)</a></td>
+            <td>Recreate the same project in Asana's free tier: sections, tasks, assignees, due dates, one dependency.</td>
+            <td class="col-output"><span class="output-tag">Screenshot: live Asana project</span></td>
+            <td class="col-done"><input type="checkbox" id="w3-tue"></td>
+          </tr>
+          <tr>
+            <td class="col-day">Wed<span class="stub">W3-03</span></td>
+            <td><a href="https://www.smartsheet.com/content/gantt-chart-templates" target="_blank" rel="noopener">Smartsheet — free Gantt chart templates</a> (Google Sheets/Excel)</td>
+            <td>Copy a blank Gantt template into your own Google Sheet. Populate phases, tasks, owners, start/end dates.</td>
+            <td class="col-output"><span class="output-tag">Gantt chart — draft (Piece #2)</span></td>
+            <td class="col-done"><input type="checkbox" id="w3-wed"></td>
+          </tr>
+          <tr>
+            <td class="col-day">Thu<span class="stub">W3-04</span></td>
+            <td><a href="https://www.smartsheet.com/free-work-breakdown-structure-templates" target="_blank" rel="noopener">Smartsheet — free WBS templates &amp; guide</a></td>
+            <td>Break your project into a Work Breakdown Structure: phases → deliverables → tasks, 3 levels deep.</td>
+            <td class="col-output"><span class="output-tag">WBS diagram</span></td>
+            <td class="col-done"><input type="checkbox" id="w3-thu"></td>
+          </tr>
+          <tr>
+            <td class="col-day">Fri<span class="stub">W3-05</span></td>
+            <td>No new material — combine and clean up this week's work.</td>
+            <td>Merge your Gantt chart and WBS into one clean "Project Schedule" document/sheet with consistent task names.</td>
+            <td class="col-output"><span class="output-tag">Schedule &amp; Timeline — in progress</span></td>
+            <td class="col-done"><input type="checkbox" id="w3-fri"></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="retro">
+      <span class="ribbon">Brand it</span>
+      <p><strong>Week 3 positioning tip:</strong> Add "Tools: Trello, Asana, Jira basics, Google Sheets (Gantt/WBS)" to your LinkedIn Skills section, and comment thoughtfully on 3 posts from PMs or recruiters — visibility compounds faster than posting alone.</p>
+    </div>
+  </section>
+
+  <!-- ================= WEEK 4 ================= -->
+  <section class="week" id="week4">
+    <div class="week-head">
+      <div>
+        <span class="tag">Week 4</span>
+        <h2>SOWs &amp; Launch — Finish &amp; Publish</h2>
+        <p class="week-focus">Write your first SOW, finish Portfolio Piece #2, and put your portfolio in front of the world.</p>
+      </div>
+      <div class="week-progress-mini"><span data-week-count="4">0</span>/5 days logged</div>
+    </div>
+
+    <div class="table-wrap">
+      <table class="plan" data-week="4">
+        <thead>
+          <tr>
+            <th>Day</th>
+            <th>Learning resource</th>
+            <th>Task to do</th>
+            <th>Output to present</th>
+            <th>Done</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="col-day">Mon<span class="stub">W4-01</span></td>
+            <td><a href="https://www.smartsheet.com/free-statement-work-templates" target="_blank" rel="noopener">Smartsheet — free Statement of Work (SOW) templates</a></td>
+            <td>Draft an SOW: objectives, deliverables, timeline, assumptions, out-of-scope items.</td>
+            <td class="col-output"><span class="output-tag">SOW — draft</span></td>
+            <td class="col-done"><input type="checkbox" id="w4-mon"></td>
+          </tr>
+          <tr>
+            <td class="col-day">Tue<span class="stub">W4-02</span></td>
+            <td><a href="https://www.coursera.org/professional-certificates/google-project-management" target="_blank" rel="noopener">Google PM Certificate (Coursera — audit free)</a>: skim the budgeting lesson</td>
+            <td>Add a rough budget estimate to your SOW: labor hours × rate, tools, 10% contingency line.</td>
+            <td class="col-output"><span class="output-tag">Budget estimate (1-pager)</span></td>
+            <td class="col-done"><input type="checkbox" id="w4-tue"></td>
+          </tr>
+          <tr>
+            <td class="col-day">Wed<span class="stub">W4-03</span></td>
+            <td>No new material — build day. Re-read your WBS, Gantt, and SOW back to back for consistency.</td>
+            <td>Compile WBS + Gantt + SOW + Budget into one polished "Project Schedule &amp; Scope" package (PDF or deck).</td>
+            <td class="col-output"><span class="output-tag">Schedule &amp; Scope Pkg — COMPLETE ✅</span></td>
+            <td class="col-done"><input type="checkbox" id="w4-wed"></td>
+          </tr>
+          <tr>
+            <td class="col-day">Thu<span class="stub">W4-04</span></td>
+            <td>Browse 2–3 public PM portfolio pages for layout ideas</td>
+            <td>Publish a free public portfolio page (Google Sites, Notion public page, or Carrd) linking both finished pieces.</td>
+            <td class="col-output"><span class="output-tag">Live portfolio link</span></td>
+            <td class="col-done"><input type="checkbox" id="w4-thu"></td>
+          </tr>
+          <tr>
+            <td class="col-day">Fri<span class="stub">W4-05</span></td>
+            <td>No new material — Month 1 retro. Review all 4 weeks of outputs against your portfolio folder.</td>
+            <td>Rewrite your LinkedIn headline/About to include your portfolio link, message 2 contacts for a short recommendation.</td>
+            <td class="col-output"><span class="output-tag">Updated LinkedIn (screenshot)</span></td>
+            <td class="col-done"><input type="checkbox" id="w4-fri"></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="retro">
+      <span class="ribbon">Brand it</span>
+      <p><strong>Week 4 positioning tip:</strong> Use this headline formula: <em>"Aspiring Project Manager | Agile &amp; Waterfall | Portfolio: [your link]."</em> When asking for recommendations, name the specific artifact — specific asks get specific, useful recommendations.</p>
+    </div>
+  </section>
+
+  <div class="finish">
+    <h3>Month 1 complete → two portfolio pieces, live</h3>
+    <p>You now have real, defensible artifacts to talk through in any PM interview — and a public page to send recruiters instead of a bare resume.</p>
+    <div class="finish-pieces">
+      <div class="piece">📄 Portfolio Piece #1 — Project Charter (+ RACI, Risk Register)</div>
+      <div class="piece">📊 Portfolio Piece #2 — Schedule &amp; Scope Package (WBS, Gantt, SOW, Budget)</div>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  Month 1 of 4 · PM Job-Ready Roadmap (Table View) — say "next" to generate Month 2. Checkbox progress is stored only for this browsing session and resets if you close the file.
+</footer>
+
+<script>
+  function recalc(){
+    let overallDone = 0;
+    let overallTotal = 0;
+    for(let w=1; w<=4; w++){
+      const table = document.querySelector('table.plan[data-week="'+w+'"]');
+      const boxes = table.querySelectorAll('input[type="checkbox"]');
+      let done = 0;
+      boxes.forEach(b => { if(b.checked) done++; });
+      overallDone += done;
+      overallTotal += boxes.length;
+
+      const pct = boxes.length ? Math.round((done/boxes.length)*100) : 0;
+      const fillEl = document.getElementById('fill-w'+w);
+      if(fillEl) fillEl.style.width = pct + '%';
+
+      const counter = document.querySelector('[data-week-count="'+w+'"]');
+      if(counter) counter.textContent = done;
+    }
+    const overallEl = document.getElementById('overall-count');
+    if(overallEl) overallEl.textContent = overallDone + ' / ' + overallTotal + ' outputs delivered';
+  }
+
+  document.addEventListener('change', function(e){
+    if(e.target.matches('input[type="checkbox"]')) recalc();
+  });
+
+  recalc();
+</script>
+
+</body>
+</html>
